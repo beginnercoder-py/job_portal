@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="hero">
+  <h1>Find your next opportunity</h1>
+  <form class="search">
+    <input name="q" value="{{ q }}" placeholder="Title, company or location">
+    <select name="type" aria-label="Job type">
+      <option value="">Any type</option>
+      {% for t in ["Full-time", "Internship", "Part-time", "Contract"] %}<option {% if t == kind %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+    <button>Search</button>
+  </form>
+</header>
+<div class="grid">
+  {% for job in jobs %}
+  <article>
+    <h2>{{ job.title }}</h2>
+    <p>{{ job.company }} · {{ job.location }}</p>
+    <p><span class="tag">{{ job.type }}</span> {{ job.salary }}</p>
+    <p>{{ job.description }}</p>
+    {% if g.user and g.user.role == "student" %}
+    <form method="post" action="{{ url_for('apply', job_id=job._id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Apply</button></form>
+    {% elif not g.user %}<a href="{{ url_for('login') }}">Log in to apply</a>{% endif %}
+  </article>
+  {% else %}<p>No jobs found.</p>{% endfor %}
+</div>
+{% endblock %}

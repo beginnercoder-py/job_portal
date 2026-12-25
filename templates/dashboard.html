@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% macro remove(kind, id) %}<form method="post" action="{{ url_for('delete', kind=kind, item_id=id) }}" data-confirm="Delete this?"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="danger">Delete</button></form>{% endmacro %}
+{% block body %}
+<h1>Welcome, {{ g.user.name }}</h1>
+{% if g.user.role == "student" %}
+  <article>
+    <h2>Your resume {{ "(uploaded)" if g.user.resume else "" }}</h2>
+    <form method="post" action="{{ url_for('upload_resume') }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="file" name="resume" accept=".pdf" required> <button>Upload PDF</button>
+    </form>
+  </article>
+  <h2>My applications</h2>
+  {% for a in applications %}<article>{{ a.job_title }} at {{ a.company }} <span class="tag">{{ a.status }}</span></article>
+  {% else %}<p>No applications yet.</p>{% endfor %}
+{% elif g.user.role == "recruiter" %}
+  <article>
+    <h2>Post a job</h2>
+    <form method="post" action="{{ url_for('post_job') }}" class="stack"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input name="title" placeholder="Job title" required>
+      <input name="company" placeholder="Company" required>
+      <input name="location" placeholder="Location" required>
+      <input name="salary" placeholder="Salary" required>
+      <select name="type" aria-label="Job type"><option>Full-time</option><option>Internship</option><option>Part-time</option><option>Contract</option></select>
+      <textarea name="description" placeholder="Description" rows="4" required></textarea>
+      <button>Post job</button>
+    </form>
+  </article>
+  <h2>Applicants ({{ applications|length }}) for your {{ jobs|length }} jobs</h2>
+  {% for a in applications %}
+  <article>
+    <b>{{ a.student_name }}</b> ({{ a.email }}) · {{ a.job_title }} <span class="tag">{{ a.status }}</span>
+    <p><a href="{{ url_for('resume', app_id=a._id) }}">Download resume</a></p>
+    <form method="post" action="{{ url_for('set_status', app_id=a._id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button name="status" value="Shortlisted">Shortlist</button> <button name="status" value="Rejected" class="danger">Reject</button>
+    </form>
+  </article>
+  {% else %}<p>No applicants yet.</p>{% endfor %}
+{% else %}
+  <div class="grid">
+    <article>Users<h2>{{ users|length }}</h2></article>
+    <article>Jobs<h2>{{ jobs|length }}</h2></article>
+    <article>Applications<h2>{{ applications|length }}</h2></article>
+  </div>
+  <h2>Users</h2>
+  {% for u in users %}<article class="row">{{ u.name }} · {{ u.email }} · {{ u.role }} {% if u.role != "admin" %}{{ remove("user", u._id) }}{% endif %}</article>{% endfor %}
+  <h2>Jobs</h2>
+  {% for j in jobs %}<article class="row">{{ j.title }} · {{ j.company }} {{ remove("job", j._id) }}</article>{% endfor %}
+{% endif %}
+{% endblock %}

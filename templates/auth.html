@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="narrow">
+  <h1>{{ "Create account" if register else "Log in" }}</h1>
+  <form method="post" class="stack"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if register %}
+    <input name="name" placeholder="Full name" required>
+    <select name="role" aria-label="Role"><option value="student">I am a student</option><option value="recruiter">I am a recruiter</option></select>
+    {% endif %}
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="password" name="password" id="password" placeholder="Password" minlength="8" required>
+    <label><input type="checkbox" id="show"> Show password</label>
+    <button>{{ "Register" if register else "Log in" }}</button>
+  </form>
+</section>
+{% endblock %}

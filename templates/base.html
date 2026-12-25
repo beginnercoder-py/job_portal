@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HireNest</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="{{ url_for('home') }}">HireNest</a>
+    <a href="{{ url_for('home') }}">Jobs</a>
+    {% if g.user %}
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button>Log out</button></form>
+    {% else %}
+      <a href="{{ url_for('login') }}">Log in</a> <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
+  </nav>
+  <main>
+    {% for m in get_flashed_messages() %}<p class="alert">{{ m }}</p>{% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
